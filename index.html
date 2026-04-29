@@ -1,44 +1,190 @@
 <!DOCTYPE html>
-<html>
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Basit Oda</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesut Karan'ın Rüya Odası</title>
     <style>
-        body { font-family: sans-serif; text-align: center; background: #f0f2f5; }
-        #oda { border: 2px solid #333; width: 300px; margin: 20px auto; padding: 20px; background: white; border-radius: 15px; }
-        .oyuncu { background: #e1ffc7; margin: 5px; padding: 10px; border-radius: 5px; }
+        body {
+            margin: 0;
+            background: radial-gradient(circle at top, #1a1a2e 0%, #020205 100%);
+            color: #d1d1d1;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 35px 25px;
+            border-radius: 50px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            width: 85%;
+            max-width: 380px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.6);
+            position: relative;
+        }
+
+        .personal-note {
+            font-size: 0.85rem;
+            color: #ffc8dd;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .name-title {
+            font-size: 2.2rem;
+            margin: 0;
+            color: #ffafcc;
+            text-shadow: 0 0 20px rgba(255, 175, 204, 0.4);
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #ffafcc, transparent);
+            margin: 20px 0;
+            opacity: 0.3;
+        }
+
+        .playlist {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .track-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 175, 204, 0.3);
+            color: #ffafcc;
+            padding: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: 0.4s;
+        }
+
+        .track-btn:hover {
+            background: #ffafcc;
+            color: #1a1a2e;
+            transform: translateY(-3px);
+        }
+
+        .timer-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .timer-display {
+            font-size: 0.9rem;
+            color: #bde0fe;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .timer-btn {
+            background: #bde0fe;
+            border: none;
+            color: #1a1a2e;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .stop-btn {
+            margin-top: 20px;
+            background: transparent;
+            border: 1px solid #ff4d6d;
+            color: #ff4d6d;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Arka plan süslemeleri */
+        .star { position: absolute; background: white; border-radius: 50%; animation: blink 3s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.8; } }
     </style>
 </head>
 <body>
 
-    <h1>Sesli Oda Taslağı</h1>
-    
-    <div id="oda">
-        <h3>İçeridekiler</h3>
-        <div id="liste">
-            <p>Henüz kimse yok...</p>
+    <div class="main-container">
+        <div class="personal-note">Dünyanın en tatlı bebeği için...</div>
+        <h1 class="name-title">Mesut Karan</h1>
+        <div class="divider"></div>
+        
+        <div class="playlist">
+            <button class="track-btn" onclick="playSong('ayşenurum.mp3')">🌙 Ay Dede Ninnisi</button>
+            <button class="track-btn" onclick="playSong('karan.mp3')">⭐ Yıldızların Şarkısı</button>
+            <button class="track-btn" onclick="playSong('mesut.mp3')">🧸 Uyku Vakti Geldi</button>
         </div>
+
+        <div class="timer-section">
+            <span id="timerStatus" class="timer-display">Zamanlayıcı Kapalı</span>
+            <button class="timer-btn" onclick="startTimer(30)">30 DK Sonra Kapat</button>
+            <button class="timer-btn" style="background:#ffc8dd" onclick="startTimer(15)">15 DK</button>
+        </div>
+
+        <button class="stop-btn" onclick="stopSong()">✕</button>
     </div>
 
-    <input type="text" id="isimInput" placeholder="Adını yaz...">
-    <button onclick="katil()">Odaya Gir</button>
+    <audio id="audioPlayer" loop></audio>
 
     <script>
-        function katil() {
-            let isim = document.getElementById('isimInput').value;
-            if(isim) {
-                let liste = document.getElementById('liste');
-                // Eğer ilk kişi giriyorsa "henüz kimse yok" yazısını sil
-                if(liste.innerHTML.includes("Henüz")) liste.innerHTML = "";
+        const player = document.getElementById('audioPlayer');
+        const timerStatus = document.getElementById('timerStatus');
+        let countdown;
+
+        function playSong(file) {
+            player.src = file;
+            player.play();
+        }
+
+        function stopSong() {
+            player.pause();
+            player.currentTime = 0;
+            clearInterval(countdown);
+            timerStatus.innerText = "Müzik Durduruldu";
+        }
+
+        function startTimer(minutes) {
+            clearInterval(countdown);
+            let seconds = minutes * 60;
+            
+            countdown = setInterval(() => {
+                let mins = Math.floor(seconds / 60);
+                let secs = seconds % 60;
+                timerStatus.innerText = `Otomatik Kapanma: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
                 
-                // Yeni bir oyuncu kutusu oluştur
-                liste.innerHTML += <div class="oyuncu">🟢 ${isim}</div>;
-                document.getElementById('isimInput').value = ""; // Kutuyu temizle
-            } else {
-                alert("Lütfen bir isim yaz!");
-            }
+                if (seconds <= 0) {
+                    clearInterval(countdown);
+                    stopSong();
+                    timerStatus.innerText = "Zaman Doldu - Uyku Modu";
+                }
+                seconds--;
+            }, 1000);
+        }
+
+        // Yıldızları oluştur
+        for (let i = 0; i < 70; i++) {
+            let star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = Math.random() * 3 + 'px';
+            star.style.height = star.style.width;
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.animationDelay = Math.random() * 5 + 's';
+            document.body.appendChild(star);
         }
     </script>
-
 </body>
 </html>
